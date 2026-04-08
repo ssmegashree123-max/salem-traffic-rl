@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salem Five Roads - Live AI Optimization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .road-card { transition: all 0.3s ease; }
+        .active-green { border-color: #22c55e; box-shadow: 0 0 15px #56ac59; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4">🚦 Salem Five Roads - Live AI Optimization</h1>
+            <button onclick="resetSim()" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-semibold transition">
+                Reset Simulation
+            </button>
+        </header>
+
+        <div id="road-container" class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
+            </div>
+
+        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+            <h2 class="text-xl font-semibold mb-4 text-blue-400">Environment Logs</h2>
+            <div id="log-box" class="font-mono text-sm h-48 overflow-y-auto space-y-1">
+                <p class="text-slate-500">> Waiting for AI agent...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Fetch initial state
+        async function updateDisplay() {
+            try {
+                const response = await fetch('/state');
+                const data = await response.json();
+                
+                // CRITICAL FIX: Navigate the new Meta-compliant structure
+                const counts = data.observation.queue_counts;
+                renderRoads(counts);
+            } catch (err) {
+                console.error("Fetch error:", err);
+            }
+        }
+
+        function renderRoads(counts) {
+            const container = document.getElementById('road-container');
+            container.innerHTML = counts.map((count, i) => `
+                <div class="road-card bg-slate-800 p-4 rounded-lg border-2 border-slate-700 text-center">
+                    <div class="text-slate-400 text-xs mb-2 font-bold uppercase">Road ${i}</div>
+                    <div class="text-3xl font-bold">${count}</div>
+                    <div class="text-[10px] text-slate-500 mt-1">VEHICLES</div>
+                </div>
+            `).join('');
+        }
+
+        async function resetSim() {
+            const response = await fetch('/reset', { method: 'POST' });
+            const data = await response.json();
+            addLog("Simulation Reset by User");
+            updateDisplay();
+        }
+
+        function addLog(msg) {
+            const logBox = document.getElementById('log-box');
+            const entry = document.createElement('p');
+            entry.className = "text-green-400";
+            entry.innerText = `> ${msg}`;
+            logBox.prepend(entry);
+        }
+
+        // Auto-refresh the UI every 1 second to see the AI working
+        setInterval(updateDisplay, 1000);
+        updateDisplay();
+    </script>
+</body>
+</html>
